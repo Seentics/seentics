@@ -12,6 +12,7 @@ import { EndpointReference } from '@/components/developers/EndpointReference';
 import { WEBSITES_API } from '@/components/developers/websites-api-spec';
 import { SnippetCard } from '@/components/developers/SnippetCard';
 import { useT, type Messages } from '@/lib/i18n';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 type GuideKey = Exclude<keyof Messages['developers']['guides'], 'installAndConfigure' | 'platforms' | 'thisWebsite' | 'docs'>;
 
@@ -116,7 +117,7 @@ export function SetupTab({ websiteId }: { websiteId: string }) {
   );
 }
 
-/** Where this site's data goes out: form integrations and webhooks, ad platforms, automation webhooks. */
+/** Where this site's data goes out: form integrations and webhooks, ad platforms (when server-side tracking is shown), automation webhooks. */
 export function IntegrationsTab({ websiteId }: { websiteId: string }) {
   const t = useT().developers.guides;
   return (
@@ -125,7 +126,7 @@ export function IntegrationsTab({ websiteId }: { websiteId: string }) {
         title={t.thisWebsite}
         guides={[
           { href: `/websites/${websiteId}/integrations`, key: 'siteIntegrations', icon: Webhook },
-          { href: `/websites/${websiteId}/conversions`, key: 'conversions', icon: Send },
+          ...(SHOW_SERVER_SIDE_TRACKING ? [{ href: `/websites/${websiteId}/conversions`, key: 'conversions' as const, icon: Send }] : []),
           { href: `/websites/${websiteId}/automations`, key: 'automations', icon: Bot },
         ]}
       />

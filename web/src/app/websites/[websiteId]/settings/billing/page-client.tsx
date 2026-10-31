@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  Activity, AlertTriangle, ArrowRight, BarChart3, Calendar, CreditCard, Filter, Gauge, Globe, Loader2, Map,
+  AlertTriangle, ArrowRight, BarChart3, Calendar, CreditCard, Filter, Gauge, Globe, Loader2, Map,
   ShieldCheck, Sparkles, Video, Workflow,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,6 @@ import { cn } from '@/lib/utils';
 import { websiteWorkspaceShellClass } from '@/lib/website-shell';
 import { formatDate, useT, type Messages } from '@/lib/i18n';
 
-const GB = 1024 ** 3;
 
 const fmt = (n: number) => {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
@@ -228,10 +227,6 @@ function ExtraUsagePeriod({ meter, demo, plan, t, fmtDate }: { meter: MeterState
   const rows = [
     { icon: BarChart3, label: t.billing.extra.events, used: meter.used.events, included: meter.included.events, show: fmt, cost: meter.overage.credits.events },
     { icon: Video, label: t.billing.extra.recordings, used: meter.used.replays, included: meter.included.replays, show: fmt, cost: meter.overage.credits.replays },
-    {
-      icon: Activity, label: t.billing.extra.observe, used: meter.used.observeBytes / GB, included: meter.included.observeGb,
-      show: (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} GB`, cost: meter.overage.credits.observe,
-    },
   ];
   const capped = meter.billableCents < meter.overage.credits.total;
 

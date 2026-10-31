@@ -11,8 +11,6 @@ import { useAuth } from '@/stores/useAuthStore';
 import { Loader2 } from 'lucide-react';
 import { TrackingCodeModal } from './tracking-code-modal';
 import { useT } from '@/lib/i18n';
-import { ProfilePicker } from './ProfilePicker';
-import type { WebsiteProfile } from '@/features/websites/types';
 
 interface AddWebsiteModalProps {
   open: boolean;
@@ -23,7 +21,6 @@ interface AddWebsiteModalProps {
 export function AddWebsiteModal({ open, onOpenChange, onSuccess }: AddWebsiteModalProps) {
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
-  const [profile, setProfile] = useState<WebsiteProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [newWebsiteId, setNewWebsiteId] = useState<string | null>(null);
@@ -69,7 +66,7 @@ export function AddWebsiteModal({ open, onOpenChange, onSuccess }: AddWebsiteMod
 
     try {
       const normalizedUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-      const website = await addWebsite({ name: name.trim(), url: normalizedUrl, ...(profile ? { profile } : {}) }, user.id);
+      const website = await addWebsite({ name: name.trim(), url: normalizedUrl }, user.id);
       
       toast({
         title: t.success,
@@ -145,10 +142,6 @@ export function AddWebsiteModal({ open, onOpenChange, onSuccess }: AddWebsiteMod
                   {t.sameDomain}
                 </p>
               </div>
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium text-foreground">{all.dashboard.profiles.question}</legend>
-                <ProfilePicker value={profile} onChange={setProfile} disabled={isLoading} name="add-website-profile" />
-              </fieldset>
             </div>
 
             <div className="flex gap-3 pt-2">

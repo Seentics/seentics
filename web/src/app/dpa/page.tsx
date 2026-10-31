@@ -32,8 +32,8 @@ export default function DpaPage() {
         <h2>1. Scope</h2>
         <p>
           This agreement covers the personal data Seentics processes for you when you use it on your websites and
-          applications: visitor analytics, session recordings, heatmaps, funnels, automations, error tracking,
-          and observability telemetry (&ldquo;Customer Personal Data&rdquo;).
+          applications: visitor analytics, session recordings, heatmaps, funnels, automations
+          and error tracking (&ldquo;Customer Personal Data&rdquo;).
           The details — subject matter, purpose, data and data subjects — are in Annex 1. It lasts as long as we process
           Customer Personal Data for you.
         </p>
@@ -160,7 +160,7 @@ export default function DpaPage() {
           <tbody>
             <tr>
               <th>Subject matter and purpose</th>
-              <td>Providing Seentics to you: measuring and analysing how visitors use your websites and applications, replaying sessions, mapping interactions, running automations, tracking errors, and collecting observability telemetry.</td>
+              <td>Providing Seentics to you: measuring and analysing how visitors use your websites and applications, replaying sessions, mapping interactions, running automations and tracking errors.</td>
             </tr>
             <tr>
               <th>Nature</th>
@@ -168,7 +168,7 @@ export default function DpaPage() {
             </tr>
             <tr>
               <th>Data subjects</th>
-              <td>Visitors to and users of your websites and applications; people who subscribe to your status pages; people who submit a form you build with Seentics; your alert contacts.</td>
+              <td>Visitors to and users of your websites and applications; people who submit a form you build with Seentics.</td>
             </tr>
             <tr>
               <th>Personal data</th>
@@ -176,8 +176,7 @@ export default function DpaPage() {
                 Pseudonymous visitor and session identifiers; pages visited, referrers, events and their properties;
                 coarse location (country, region, city) and device, browser and operating system; session recordings
                 and page snapshots, with typed input and text you choose masked; error messages and stack traces;
-                telemetry your applications send; user ids and traits you send with <code>identify</code>; status-page
-                subscriber email addresses and alert contact details; the answers people give in forms you build (email, and any name, phone or other fields you ask for), kept for 90 days and sent on to the destinations you connect. IP addresses are used in memory for location and
+                user ids and traits you send with <code>identify</code>; the answers people give in forms you build (email, and any name, phone or other fields you ask for), kept for 90 days and sent on to the destinations you connect. IP addresses are used in memory for location and
                 anonymous counting and are not stored.
               </td>
             </tr>

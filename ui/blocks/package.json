@@ -37,6 +37,6 @@
     "vite-plugin-css-injected-by-js": "^3.5.0",
     "vite-plugin-dts": "^3.0.0"
   },
-  "keywords": ["seentics", "analytics", "observability", "ui", "components", "react"],
+  "keywords": ["seentics", "analytics", "ui", "components", "react"],
   "license": "MIT"
 }

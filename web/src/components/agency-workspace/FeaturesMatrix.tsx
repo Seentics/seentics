@@ -9,6 +9,7 @@ import { FEATURE_ACCESS_IDS, FEATURE_IDS } from '@/features/agency/constants';
 import { useAgencyMutation, useClientFeatures } from '@/features/agency/queries';
 import type { ClientFeatures, FeatureAccess, FeatureId } from '@/features/agency/types';
 import { cn } from '@/lib/utils';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 import { useT } from '@/lib/i18n';
 import { ErrorNote, LoadingRow, Panel, useErrorText } from './ui';
 
@@ -51,7 +52,8 @@ export function FeaturesMatrix({ clientId }: { clientId: string }) {
         query.isError ? <div className="p-4"><ErrorNote>{errorMessage(query.error)}</ErrorNote></div> : <LoadingRow />
       ) : (
         <ul className="divide-y divide-border">
-          {FEATURE_IDS.map(id => ({ id, ...t.items[id] })).map(f => (
+          {/* Conversions (server-side tracking) is not offered while it is hidden (lib/features.ts). */}
+          {FEATURE_IDS.filter(id => SHOW_SERVER_SIDE_TRACKING || id !== 'conversions').map(id => ({ id, ...t.items[id] })).map(f => (
             <li key={f.id} className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">{f.label}</p>

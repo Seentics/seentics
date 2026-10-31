@@ -6,7 +6,6 @@ import type { HeatmapScreenshotMaintenance } from "../modules/heatmaps/interface
 import { log as baseLog } from "../platform/observability/logger";
 import type { AnalyticsRollups } from "../modules/analytics/interfaces";
 import { alertOps } from "../platform/observability/ops-alert";
-import { traceJob } from "../platform/observability/observe";
 import { checkTimescaleJobs } from "./services/maintenance/timescale-jobs";
 
 const log = baseLog.child({ category: "scheduler" });
@@ -59,7 +58,7 @@ export function startScheduler(
       async () => {
         log.info({ msg: "scheduler_job_start", job: "data-retention" });
         try {
-          const stats = await traceJob("data-retention", async () => deps?.retention?.runSafely(cfg));
+          const stats = await deps?.retention?.runSafely(cfg);
           log.info({ msg: "scheduler_job_done", job: "data-retention", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "data-retention", err: String(e) });
@@ -81,7 +80,7 @@ export function startScheduler(
       { timezone: "UTC", name: "analytics-rollups", catch: true, protect: true },
       async () => {
         try {
-          await traceJob("analytics-rollups", () => rollups.buildStale());
+          await rollups.buildStale();
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "analytics-rollups", err: String(e) });
           // The builder also prunes session rows; failing, dashboards go stale and the
@@ -101,7 +100,7 @@ export function startScheduler(
     { timezone: "UTC", name: "timescale-job-check", catch: true, protect: true },
     async () => {
       try {
-        await traceJob("timescale-job-check", () => checkTimescaleJobs());
+        await checkTimescaleJobs();
       } catch (e) {
         log.error({ msg: "scheduler_job_failed", job: "timescale-job-check", err: String(e) });
       }
@@ -123,7 +122,7 @@ export function startScheduler(
       async () => {
         log.info({ msg: "scheduler_job_start", job: "ai-insights" });
         try {
-          const stats = await traceJob("ai-insights", () => aiInsights.runDaily());
+          const stats = await aiInsights.runDaily();
           log.info({ msg: "scheduler_job_done", job: "ai-insights", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "ai-insights", err: String(e) });
@@ -149,7 +148,7 @@ export function startScheduler(
       async () => {
         log.info({ msg: "scheduler_job_start", job: "ai-weekly-digest" });
         try {
-          const stats = await traceJob("ai-weekly-digest", () => aiDigest.runWeekly());
+          const stats = await aiDigest.runWeekly();
           log.info({ msg: "scheduler_job_done", job: "ai-weekly-digest", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "ai-weekly-digest", err: String(e) });
@@ -174,7 +173,7 @@ export function startScheduler(
       { timezone: "UTC", name: "ai-anomaly-check", catch: true, protect: true },
       async () => {
         try {
-          const stats = await traceJob("ai-anomaly-check", () => aiAnomalies.runHourly());
+          const stats = await aiAnomalies.runHourly();
           log.info({ msg: "scheduler_job_done", job: "ai-anomaly-check", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "ai-anomaly-check", err: String(e) });
@@ -198,7 +197,7 @@ export function startScheduler(
       async () => {
         log.info({ msg: "scheduler_job_start", job: "ai-recommendations" });
         try {
-          const stats = await traceJob("ai-recommendations", () => aiRecommendations.runDaily());
+          const stats = await aiRecommendations.runDaily();
           log.info({ msg: "scheduler_job_done", job: "ai-recommendations", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "ai-recommendations", err: String(e) });
@@ -221,7 +220,7 @@ export function startScheduler(
       { timezone: "UTC", name: "recording-analysis", catch: true, protect: true },
       async () => {
         try {
-          const stats = await traceJob("recording-analysis", () => recordingAnalysis.analyzePending());
+          const stats = await recordingAnalysis.analyzePending();
           log.info({ msg: "scheduler_job_done", job: "recording-analysis", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "recording-analysis", err: String(e) });
@@ -246,7 +245,7 @@ export function startScheduler(
         async () => {
           log.info({ msg: "scheduler_job_start", job: "ai-session-summaries" });
           try {
-            const stats = await traceJob("ai-session-summaries", () => recordingAnalysis.summarizeTop());
+            const stats = await recordingAnalysis.summarizeTop();
             log.info({ msg: "scheduler_job_done", job: "ai-session-summaries", stats });
           } catch (e) {
             log.error({ msg: "scheduler_job_failed", job: "ai-session-summaries", err: String(e) });
@@ -271,7 +270,7 @@ export function startScheduler(
       { timezone: "UTC", name: "stylesheet-archive", catch: true, protect: true },
       async () => {
         try {
-          const stats = await traceJob("stylesheet-archive", () => stylesheetArchive.runOnce());
+          const stats = await stylesheetArchive.runOnce();
           log.debug({ msg: "scheduler_job_done", job: "stylesheet-archive", stats });
         } catch (e) {
           log.error({ msg: "scheduler_job_failed", job: "stylesheet-archive", err: String(e) });
@@ -298,7 +297,7 @@ export function startScheduler(
     async () => {
       log.info({ msg: "scheduler_job_start", job: "screenshot-refresh" });
       try {
-        const result = await traceJob("screenshot-refresh", () => heatmapScreenshots.refreshStaleScreenshots(3));
+        const result = await heatmapScreenshots.refreshStaleScreenshots(3);
         log.info({ msg: "scheduler_job_done", job: "screenshot-refresh", queued: result.queued });
       } catch (e) {
         log.error({ msg: "scheduler_job_failed", job: "screenshot-refresh", err: String(e) });

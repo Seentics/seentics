@@ -7,7 +7,7 @@
 // land in the same millisecond. Acceptable here — this is blunt abuse
 // protection for a contact form and a lead-gen tool, not a precise quota,
 // same spirit as the in-memory Map this replaces (which had the same kind
-// of non-atomicity) and as uptime-server's own status-page rate limiter.
+// of non-atomicity).
 
 interface KVLike {
   get: (key: string) => Promise<string | null>;

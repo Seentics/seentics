@@ -432,3 +432,9 @@ export const revokeInvitation = async (websiteId: string, invitationId: string):
 export const acceptInvitation = async (token: string): Promise<void> => {
   await api.post(`/user/accept-invite`, { token });
 };
+
+/** A team invitation: the gateway owns teams. Resolves to the team joined. */
+export const acceptTeamInvitation = async (token: string): Promise<{ teamId: string; role: string }> => {
+  const { data } = await api.post('/teams/invitations/accept', { token });
+  return data.data;
+};

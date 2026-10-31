@@ -26,8 +26,7 @@
 #
 # Passthroughs first: these are real static pages, but they're also single
 # path segments — exactly what the :id wildcards below would otherwise
-# match, hijacking them. Confirmed necessary by testing (uptime/web hit this
-# exact bug with /dashboard/monitors/new).
+# match, hijacking them. Confirmed necessary by testing.
 
 /websites/manage.txt                              /websites/manage.txt                             200
 /websites/manage                                  /websites/manage                                 200

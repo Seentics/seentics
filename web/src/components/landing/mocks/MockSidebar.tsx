@@ -20,6 +20,7 @@ import {
 import { createContext, useContext, useState } from 'react';
 import { Logo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /**
  * The dashboard sidebar, frozen.
@@ -50,7 +51,10 @@ const NAV = [
 
 export type MockNavLabel = (typeof NAV)[number]['label'];
 
-const DEFAULT_ORDER: readonly MockNavLabel[] = NAV.map((item) => item.label);
+/** The items drawn: Conversions (server-side tracking) is left out while it is hidden (lib/features.ts). */
+const SHOWN_NAV = NAV.filter((item) => SHOW_SERVER_SIDE_TRACKING || item.label !== 'Conversions');
+
+const DEFAULT_ORDER: readonly MockNavLabel[] = SHOWN_NAV.map((item) => item.label);
 /** Always last, below the rest, as in the dashboard. */
 const BOTTOM: readonly MockNavLabel[] = ['Developers', 'Settings'];
 
@@ -90,9 +94,11 @@ export function MockSidebar({ active = 'Overview' }: { active?: MockNavLabel }) 
   const nav = useContext(MockNavContext);
   const [moreOpen, setMoreOpen] = useState(false);
   // A website type's order puts its pages first; the rest wait under More, as in the dashboard.
-  const primary = (nav?.order ?? DEFAULT_ORDER.filter((l) => !BOTTOM.includes(l))).map((label) => NAV.find((item) => item.label === label)!);
+  const primary = (nav?.order ?? DEFAULT_ORDER.filter((l) => !BOTTOM.includes(l)))
+    .map((label) => SHOWN_NAV.find((item) => item.label === label))
+    .filter((item): item is (typeof NAV)[number] => Boolean(item));
   const more = nav?.order
-    ? NAV.filter((item) => !nav.order!.includes(item.label) && !BOTTOM.includes(item.label))
+    ? SHOWN_NAV.filter((item) => !nav.order!.includes(item.label) && !BOTTOM.includes(item.label))
     : [];
   // The screen on show is never folded away.
   const moreShown = moreOpen || more.some((item) => item.label === active);

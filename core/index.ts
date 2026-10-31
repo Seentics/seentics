@@ -3,7 +3,6 @@ import { runCoreMigrations } from "./db/migrate";
 import { configureLogger, log } from "./platform/observability/logger";
 import { SEENTICS_PEER_IP_HEADER } from "./platform/http/client-ip";
 import { bootstrap } from "./app/bootstrap";
-import { shutdownObserve } from "./platform/observability/observe";
 import { createHttpApp } from "./app/http-app";
 
 
@@ -90,8 +89,6 @@ async function shutdown() {
   } catch (e) {
     core_log.error({ msg: 'application_stop_error', err: String(e) });
   }
-  // Last, so the lines above are sent too.
-  await shutdownObserve().catch(() => undefined);
 }
 
 process.on("SIGINT", () => void shutdown().finally(() => process.exit(0)));

@@ -25,7 +25,7 @@ export default function AgencyUsagePage() {
             ['Session recordings', '30,000'],
             ['Contacts & form submissions', '200,000'],
             ['AI analyses', '1,000'],
-            ['Websites, heatmaps, funnels, automations and ad platforms', 'Unlimited'],
+            ['Websites, heatmaps, funnels and automations', 'Unlimited'],
             ['Analytics retention', '3 years'],
             ['Session replay retention', '90 days'],
           ]}

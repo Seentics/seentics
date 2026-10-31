@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 import { C, Callout, CodeBlock, DocPage, DocSection, Li, Ol, Oli, P, RefTable, Ul } from '@/components/docs/DocsKit';
 
 export const metadata = {
@@ -7,6 +9,8 @@ export const metadata = {
 };
 
 export default function ConversionsDocsPage() {
+  // Hidden with the rest of server-side tracking (lib/features.ts).
+  if (!SHOW_SERVER_SIDE_TRACKING) notFound();
   return (
     <DocPage
       eyebrow="Core features"

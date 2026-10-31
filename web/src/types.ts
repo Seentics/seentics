@@ -31,10 +31,11 @@ export type AuthState = {
   rememberMe: boolean
   isLoading: boolean
   isAdminVerified: boolean
+  /** Tokens are null for a cookie-only session (OAuth): the HttpOnly cookie is the session. */
   setAuth: (data: {
     user: User
-    access_token: string
-    refresh_token: string
+    access_token: string | null
+    refresh_token: string | null
     rememberMe?: boolean
   }) => void
   setUser: (user: User) => void

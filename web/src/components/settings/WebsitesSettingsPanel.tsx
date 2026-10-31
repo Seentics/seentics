@@ -196,7 +196,7 @@ export function WebsitesSettingsPanel({ redirectWhenEmpty = false, hideAddButton
         return;
       }
     } catch (e: any) {
-      // The server's reason (not the owner, a failed Observe erase) over axios's "status code 403".
+      // The server's reason (e.g. not the owner) over axios's "status code 403".
       const msg = e?.response?.data?.error || (e instanceof Error ? e.message : t.deleteFailedBody);
       toast({ title: t.deleteFailed, description: msg, variant: 'destructive' });
     } finally {

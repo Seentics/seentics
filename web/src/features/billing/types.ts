@@ -4,15 +4,14 @@
  */
 export type MeterState = {
   period: { start: string; end: string } | null;
-  used: { events: number; replays: number; observeBytes: number };
+  used: { events: number; replays: number };
   /** Pro's included amounts: only usage past these is billed. */
-  included: { events: number; replays: number; observeGb: number };
+  included: { events: number; replays: number };
   overage: {
     events: number;
     replays: number;
-    observeBytes: number;
     /** In credits, $0.01 each. */
-    credits: { events: number; replays: number; observe: number; total: number };
+    credits: { events: number; replays: number; total: number };
   };
   /** Extra usage billed so far this period: its cost, bounded by the spend cap. */
   billableCents: number;

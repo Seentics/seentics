@@ -1,7 +1,6 @@
 /**
- * `redirect_uri` round-trips a user back to whichever product/page they came
- * from before hitting a login wall (e.g. `uptime.seentics.com` redirecting
- * here, then back after signin). It's attacker-controlled query-string input,
+ * `redirect_uri` round-trips a user back to the page they came from before
+ * hitting a login wall. It's attacker-controlled query-string input,
  * so it's validated against the suite's own domain before ever being used —
  * otherwise this is a textbook open redirect (phishing via a trusted login
  * page that bounces to an attacker's site).
@@ -11,6 +10,8 @@ const ALLOWED_SUFFIXES = ['.seentics.com'];
 const ALLOWED_HOSTS = ['seentics.com', 'localhost', '127.0.0.1'];
 
 export function isSafeRedirectUri(candidate: string): boolean {
+  // A path on this site (`/websites/…`), never a protocol-relative `//host`.
+  if (/^\/(?![\/\\])/.test(candidate)) return true;
   let url: URL;
   try {
     url = new URL(candidate);
@@ -18,6 +19,8 @@ export function isSafeRedirectUri(candidate: string): boolean {
     return false;
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
+  // This deployment's own origin, whatever domain a self-hosted install runs on.
+  if (typeof window !== 'undefined' && url.origin === window.location.origin) return true;
   const host = url.hostname.toLowerCase();
   return ALLOWED_HOSTS.includes(host) || ALLOWED_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }

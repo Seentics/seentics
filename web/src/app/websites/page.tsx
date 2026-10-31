@@ -20,8 +20,6 @@ import { useClientAccess } from '@/features/client-mode/useClientAccess';
 import { firstAllowedPath } from '@/features/client-mode/routes';
 import { clientSignInHref } from '@/features/client-mode/session';
 import { useT } from '@/lib/i18n';
-import { ProfilePicker } from '@/components/websites/ProfilePicker';
-import { isWebsiteProfile, type WebsiteProfile } from '@/features/websites/types';
 
 /**
  * First-time entry: users with no websites add their first property here.
@@ -42,7 +40,6 @@ export default function WebsitesOnboardingPage() {
   tRef.current = t;
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
-  const [profile, setProfile] = useState<WebsiteProfile | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newlyAddedSiteId, setNewlyAddedSiteId] = useState<string | null>(null);
   const [trackingCode, setTrackingCode] = useState('');
@@ -71,9 +68,6 @@ export default function WebsitesOnboardingPage() {
 
   useEffect(() => {
     if (isClient) return;
-    // `?profile=store` (a landing page's sign-up): that answer already picked.
-    const asked = new URLSearchParams(window.location.search).get('profile');
-    if (isWebsiteProfile(asked)) setProfile(asked);
     // The site opened last time: straight there, without waiting for the session check and
     // the websites list. The dashboard confirms it and comes back here if it is gone.
     const last = rememberedWebsite();
@@ -148,7 +142,7 @@ export default function WebsitesOnboardingPage() {
     setIsSubmitting(true);
     try {
       const normalizedUrl = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-      const website = await addWebsite({ name: name.trim(), url: normalizedUrl, ...(profile ? { profile } : {}) }, user.id);
+      const website = await addWebsite({ name: name.trim(), url: normalizedUrl }, user.id);
       setNewlyAddedSiteId(website.id);
       const origin = window.location.origin;
       setTrackingCode(
@@ -312,12 +306,6 @@ export default function WebsitesOnboardingPage() {
                           required
                         />
                       </div>
-
-                      <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium text-foreground">{all.dashboard.profiles.question}</legend>
-                        <p className="text-xs text-muted-foreground">{all.dashboard.profiles.hint}</p>
-                        <ProfilePicker value={profile} onChange={setProfile} disabled={isSubmitting} name="onboard-profile" />
-                      </fieldset>
 
                       <Button type="submit" disabled={isSubmitting} className="h-11 w-full rounded-lg text-sm font-semibold">
                         {isSubmitting ? (

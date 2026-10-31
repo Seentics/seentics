@@ -10,7 +10,7 @@ import {
   Video, Flame, Bot, Settings,
   LogOut, PanelLeftClose, Menu,
   User, CreditCard, LifeBuoy, Banknote,
-  Code2, Bug, Sparkles, ArrowUpRight, Contact, Send, SlidersHorizontal, Briefcase,
+  Code2, Bug, Sparkles, Contact, Send, SlidersHorizontal, Briefcase,
   ChevronRight, MoreHorizontal, Plug,
 } from 'lucide-react';
 import { Logo } from '../ui/logo';
@@ -19,8 +19,7 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useAuth } from '@/stores/useAuthStore';
 import { useEntitlements } from '@/features/suite/queries';
-import { workspaceIncludes } from '@/features/suite/workspace';
-import { isEnterprise } from '@/lib/features';
+import { isEnterprise, SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 import { useHiddenNav, visibleItems, type NavId } from '@/features/sidebar/nav-prefs';
 import { arrangeNav } from '@/features/sidebar/profiles';
 import { getWebsiteByAnyId } from '@/features/websites/api';
@@ -33,23 +32,6 @@ import { clientSettingsHref, firstAllowedPath, navAllowed } from '@/features/cli
 import { clientSignInHref, useIsClientSession } from '@/features/client-mode/session';
 import { useT } from '@/lib/i18n';
 import type { DashboardMessages } from '@/lib/i18n/messages/dashboard-en';
-
-interface SuiteNavItem {
-  label: string;
-  href: string;
-  icon: React.ElementType;
-  /** Matches billing/entitlements.ts `Product*` constants in gateway. */
-  product: string;
-}
-
-// The suite's other apps, each linking to its console. Observability is not offered for now: it
-// keeps running for anyone already sending to it (observe.seentics.com), but the dashboard no
-// longer points people at it. To bring it back, return
-//   { label: 'Observability', href: `${config.observeUrl}/projects/${websiteId}`, icon: Radio, product: 'observe' }
-// (each website is also an Observe project, so that opens this site's own).
-function buildSuiteProducts(_websiteId: string): SuiteNavItem[] {
-  return [];
-}
 
 interface NavItem {
   id:    NavId;
@@ -75,7 +57,10 @@ function buildMainNav(websiteId: string, nav: NavText): NavItem[] {
     { id: 'leads',       label: nav.leads.label,       href: `/websites/${websiteId}/leads`,       icon: Contact,   hint: nav.leads.hint },
     { id: 'revenue',     label: nav.revenue.label,     href: `/websites/${websiteId}/revenue`,     icon: Banknote,  hint: nav.revenue.hint },
     // Where those sales and leads are sent: the ad platforms, from Seentics' servers.
-    { id: 'conversions', label: nav.conversions.label, href: `/websites/${websiteId}/conversions`, icon: Send,      hint: nav.conversions.hint },
+    // Hidden while SHOW_SERVER_SIDE_TRACKING is off (lib/features.ts).
+    ...(SHOW_SERVER_SIDE_TRACKING
+      ? [{ id: 'conversions' as const, label: nav.conversions.label, href: `/websites/${websiteId}/conversions`, icon: Send, hint: nav.conversions.hint }]
+      : []),
     // Where form submissions go: Zapier, Mailchimp and the rest.
     { id: 'integrations', label: nav.integrations.label, href: `/websites/${websiteId}/integrations`, icon: Plug,   hint: nav.integrations.hint },
     { id: 'ai-reports',  label: nav.aiReports.label,   href: `/websites/${websiteId}/ai-reports`,  icon: Sparkles,  hint: nav.aiReports.hint },
@@ -170,12 +155,6 @@ export function Sidebar({ websiteId }: { websiteId: string }) {
     setMoreOpenPref(next);
     try { localStorage.setItem('sidebar-more-open', String(next)); } catch { /* storage blocked */ }
   };
-  const { data: entitlements } = useEntitlements();
-  // Suite plans only, free included (features/suite/workspace.ts): a customer
-  // who bought Analytics alone is not offered the other apps.
-  const suiteNav = entitlements && !client
-    ? buildSuiteProducts(websiteId).filter((item) => workspaceIncludes(entitlements, item.product))
-    : [];
   const hasAgency = useHasAgencyWorkspace();
 
   const initials = useMemo(() => {
@@ -245,32 +224,6 @@ export function Sidebar({ websiteId }: { websiteId: string }) {
       </li>
     );
   };
-
-  // Plain `<a>`, not `<Link>` — this crosses subdomains (uptime.seentics.com,
-  // observe.seentics.com), so it's a real navigation, not client-side routing.
-  // The shared Domain=.seentics.com session cookie (see Phase 1 SSO) means
-  // the destination is already authenticated, no token-passing needed.
-  const renderSuiteItem = (item: SuiteNavItem, collapsed: boolean) => (
-    <li key={item.href}>
-      <a
-        href={item.href}
-        title={collapsed ? item.label : undefined}
-        className={cn(
-          'flex items-center gap-3 rounded-lg transition-colors',
-          collapsed ? 'justify-center h-9 w-10 mx-auto' : 'h-9 px-3',
-          'text-foreground/60 hover:text-foreground hover:bg-muted/50 dark:hover:bg-white/[0.05]',
-        )}
-      >
-        <item.icon className="h-[17px] w-[17px] shrink-0" />
-        {!collapsed && (
-          <>
-            <span className="flex-1 text-[13.5px] font-medium">{item.label}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-40" aria-hidden />
-          </>
-        )}
-      </a>
-    </li>
-  );
 
   const panel = (collapsed: boolean, inDrawer: boolean) => (
     <aside className={cn(
@@ -373,16 +326,14 @@ export function Sidebar({ websiteId }: { websiteId: string }) {
         </ul>
       </nav>
 
-      {/* Workspace — the Agency workspace for Agency accounts, then the suite's other apps,
-          each on its own subdomain. Rendered only when one of them is offered. */}
-      {(suiteNav.length > 0 || hasAgency) && (
+      {/* Workspace — the Agency workspace, for Agency accounts. */}
+      {hasAgency && (
         <div className={cn('shrink-0 border-t border-sidebar-border pt-3 pb-2 dark:border-border/60', collapsed ? 'px-2' : 'px-3')}>
           {!collapsed && (
             <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-foreground/40">{t.workspace}</p>
           )}
           <ul className="space-y-0.5">
-            {hasAgency && (
-              <li>
+            <li>
                 <Link
                   href={AGENCY_WORKSPACE_HREF}
                   title={collapsed ? t.agencyWorkspace : undefined}
@@ -396,8 +347,6 @@ export function Sidebar({ websiteId }: { websiteId: string }) {
                   {!collapsed && <span className="flex-1 text-[13.5px] font-medium">{t.agencyWorkspace}</span>}
                 </Link>
               </li>
-            )}
-            {suiteNav.map((item) => renderSuiteItem(item, collapsed))}
           </ul>
         </div>
       )}

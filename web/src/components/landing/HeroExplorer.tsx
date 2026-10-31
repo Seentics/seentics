@@ -8,6 +8,7 @@ import { DashboardMock } from './mocks/DashboardMock';
 import { MOCK_FRAME, MockNavContext, MockSidebar, useMockContentProps, type MockNavLabel } from './mocks/MockSidebar';
 import { LazyAutomationBuilderMock, LazyFunnelMock, LazyHeatmapMock, LazyReplayMock } from './mocks/lazy';
 import { ProductWindow } from './ProductWindow';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /** The automation builder has no sidebar of its own; in the explorer it gets one. */
 function AutomationsScreen() {
@@ -84,7 +85,8 @@ const SCREENS: Record<MockNavLabel, ComponentType> = {
     </RealPage>
   ),
 };
-const VIEWS = Object.keys(SCREENS) as MockNavLabel[];
+// Conversions (server-side tracking) is left out while it is hidden (lib/features.ts).
+const VIEWS = (Object.keys(SCREENS) as MockNavLabel[]).filter((v) => SHOW_SERVER_SIDE_TRACKING || v !== 'Conversions');
 
 /**
  * The hero's dashboard, explorable: the sidebar switches between the real screens, the way

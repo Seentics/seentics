@@ -11,6 +11,15 @@ export const isEnterprise: boolean =
 // Backward compatibility alias
 export const isOpenSource: boolean = !isEnterprise;
 
+/**
+ * Server-side tracking (the Conversions page: purchases and leads sent to Meta, GA4, TikTok and
+ * LinkedIn from Seentics' servers). Hidden for now: off, it leaves the dashboard sidebar, the
+ * Developers tab, client-mode access, the landing page, the docs, the pricing lines and the
+ * marketing copy, and the page itself redirects to the website overview. The code and the API
+ * stay in place: set this to true to bring all of it back.
+ */
+export const SHOW_SERVER_SIDE_TRACKING = false;
+
 // Feature configuration - core features always on, enterprise features gated
 export const FEATURES: Record<string, boolean> = {
   // Core features - always enabled

@@ -173,7 +173,7 @@ export const settingsEn = {
     notDeleted: 'Account not deleted',
     failed: 'Something went wrong. Nothing was deleted; try again.',
     body:
-      'Deletes your account and everything it holds: every website you own with all the analytics, recordings, heatmaps and errors it collected, its observability data, and your subscription. It cannot be undone.',
+      'Deletes your account and everything it holds: every website you own with all the analytics, recordings, heatmaps and errors it collected, and your subscription. It cannot be undone.',
     team: 'Own a team other people use? Transfer it to someone first.',
     open: 'Delete account…',
     confirmLabel: 'Your password — or your email address, if you sign in with Google or GitHub',
@@ -371,7 +371,7 @@ export const settingsEn = {
   },
 
   suiteRoles: {
-    products: { observability: 'Observability', analytics: 'Analytics', team: 'Team' } as Record<string, string>,
+    products: { analytics: 'Analytics', team: 'Team' } as Record<string, string>,
     created: 'Role created',
     createFailed: 'Could not create that role',
     saved: 'Role saved',
@@ -383,7 +383,7 @@ export const settingsEn = {
     loading: 'Loading suite roles…',
     title: 'Suite roles',
     description:
-      'What people may do across Analytics and Observability. Separate from this site’s members — a suite role narrows what someone can do, it does not decide which sites they can open.',
+      'What people may do across Seentics. Separate from this site’s members — a suite role narrows what someone can do, it does not decide which sites they can open.',
     newRole: 'New role',
     empty:
       'No custom roles. The four presets — owner, admin, member, viewer — cover most teams; make one when you need to say something they cannot, like an analyst who sees dashboards and nothing else.',

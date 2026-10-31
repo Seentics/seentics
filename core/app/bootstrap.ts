@@ -312,7 +312,6 @@ export function bootstrap(cfg: AppConfig, logger: Logger = log): Application {
         queue: ingestModule.queue,
         retention,
         trackerWebsites: websitesModule.trackerWebsites,
-        websiteAccess: websitesModule.accessChecks,
         websiteMutations: websitesModule.mutations,
         usage,
         // The disposable e2e stack only: run a scheduled job on demand (internal/routes.ts).

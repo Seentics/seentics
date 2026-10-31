@@ -5,7 +5,6 @@ import { handleAppError } from "../platform/http/error-handler";
 import { corsMiddleware } from "../platform/middleware/cors";
 import { rateLimitMiddleware } from "../platform/middleware/rate-limit";
 import { requestLogMiddleware } from "../platform/middleware/request-log";
-import { requestSpans } from "../platform/observability/observe";
 import { isGlobalApiKeyValid } from "../platform/security/global-key";
 import { privacyRoutes } from "./http/privacy";
 import { createRawDataRoutes } from "./http/public-api/routes";
@@ -24,8 +23,6 @@ export function createHttpApp(cfg: AppConfig, application: Application, isReady:
   const app = new Hono();
   app.onError(handleAppError);
 
-  // The span first, so the request's own log line carries its trace id.
-  app.use("*", requestSpans());
   app.use("*", requestLogMiddleware(cfg));
   app.use("*", rateLimitMiddleware(cfg));
   app.use("*", corsMiddleware(cfg.corsAllowedOrigins));

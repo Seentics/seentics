@@ -199,8 +199,7 @@ seentics.consent(false);`}
           Erases it, in every table and in object storage.
         </Endpoint>
         <P>
-          Deleting a website erases everything it collected, in every product — its observability
-          telemetry included. Deleting your account (<C>Profile → Delete account</C>) erases every
+          Deleting a website erases everything it collected, in every product. Deleting your account (<C>Profile → Delete account</C>) erases every
           website you own, and cancels your subscription.
           Encrypted backups expire within 30 days, after which no copy remains.
         </P>

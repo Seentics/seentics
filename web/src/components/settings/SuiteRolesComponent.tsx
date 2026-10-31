@@ -37,8 +37,8 @@ import { useT } from '@/lib/i18n';
  *
  * Separate from the website members screen beside it, and worded to say so. A
  * website member is who may open *this site*, which this app owns. A suite
- * role decides what someone may do across Analytics and Observability
- * together — and it narrows their website role rather than replacing it, since
+ * role decides what someone may do across the suite
+ * — and it narrows their website role rather than replacing it, since
  * both checks run on every request.
  */
 
@@ -317,7 +317,7 @@ function RoleSummary({ role }: { role: CustomRole }) {
  * Build a role by saying what it may do.
  *
  * Grouped by product and then subject, because that is how the decision is
- * actually made — "they should see Analytics but not Observability" is one click on a
+ * actually made — "they should see Analytics but not Team" is one click on a
  * heading, not eleven on individual keys.
  */
 function RoleEditor({

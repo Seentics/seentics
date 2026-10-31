@@ -1,4 +1,4 @@
-import { isEnterprise } from '@/lib/features';
+import { isEnterprise, SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 import OSSLanding from '@/components/landing/OSSLanding';
 import LandingHeader from '@/components/landing/LandingHeader';
 import Hero from '@/components/landing/Hero';
@@ -25,7 +25,7 @@ export default function LandingPage() {
         <Hero />
         <PlatformStrip />
         <Statement />
-        <FlowSection />
+        {SHOW_SERVER_SIDE_TRACKING && <FlowSection />}
         <FeatureRows />
         <Pricing />
         <FaqCta />

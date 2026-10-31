@@ -33,6 +33,7 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /**
  * The docs tree — one definition, used by the sidebar, the mobile picker, the
@@ -114,17 +115,15 @@ export const DOCS_NAV: DocsNavGroup[] = [
         icon: Plug,
         summary: 'Send form submissions to Zapier, any webhook, Mailchimp, Klaviyo and HubSpot.',
       },
-      {
+      // Server-side tracking: hidden while SHOW_SERVER_SIDE_TRACKING is off (lib/features.ts).
+      ...(SHOW_SERVER_SIDE_TRACKING ? [{
         title: 'Conversions',
         href: '/docs/conversions',
         icon: Send,
         summary: 'Send purchases and leads to Meta, Google, TikTok and LinkedIn from the server.',
-      },
+      }] : []),
     ],
   },
-  // Observability's docs (/docs/observability/*) stay reachable by URL, for the links in the
-  // product, but are not listed while Observability isn't marketed: not in the nav, the
-  // previous / next walk or the sitemap (DOCS_PAGES).
   {
     title: 'Frameworks',
     items: [

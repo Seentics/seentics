@@ -1,17 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 /**
  * `/signin`: with `?agency=<slug>` an agency's client users ask for an email link on a page in
- * the agency's brand; anything else goes to the account sign-in in the auth app, as before.
+ * the agency's brand; anything else shows the account sign-in.
  */
 
-const redirect = vi.hoisted(() => ({ hardRedirect: vi.fn() }));
-vi.mock('@/lib/hard-redirect', () => redirect);
 vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'light', setTheme: vi.fn() }) }));
 
 import SignInPage from '@/app/signin/page';
-import { config } from '@/lib/config';
 
 const BRAND = {
   slug: 'meridian', brand_name: 'Meridian Digital', logo_url: 'https://cdn.meridian.test/logo.png', primary_color: '#7c3aed',
@@ -30,7 +27,6 @@ beforeEach(() => {
   calls = [];
   brandAnswer = { status: 200, body: { data: BRAND } };
   window.sessionStorage.clear();
-  redirect.hardRedirect.mockClear();
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
     if (url.includes('/client-auth/brand')) {
@@ -57,7 +53,6 @@ describe('client sign-in page', () => {
     expect(screen.getByTestId('client-auth-brand').querySelector('img')?.getAttribute('src')).toBe(BRAND.logo_url);
     expect(screen.getByText('Reports by Meridian')).toBeTruthy();
     expect(screen.queryByText(/Seentics/)).toBeNull();
-    expect(redirect.hardRedirect).not.toHaveBeenCalled();
   });
 
   it('says "Powered by Seentics" when the agency does not hide it', async () => {
@@ -99,10 +94,11 @@ describe('client sign-in page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Your session has ended');
   });
 
-  it('without ?agency, goes to the account sign-in as before, keeping the query', async () => {
+  it('without ?agency, shows the account sign-in', async () => {
     visit('/signin?expired=true');
     render(<SignInPage />);
-    await waitFor(() => expect(redirect.hardRedirect).toHaveBeenCalledWith(`${config.authUrl}/signin?expired=true`));
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(calls).toHaveLength(0);
   });
 
@@ -110,7 +106,6 @@ describe('client sign-in page', () => {
     brandAnswer = { status: 404 };
     visit('/signin?agency=nobody');
     render(<SignInPage />);
-    await waitFor(() => expect(redirect.hardRedirect).toHaveBeenCalledWith(`${config.authUrl}/signin`));
-    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 });

@@ -9,13 +9,9 @@
  * each such limit as -1 with its included amount beside it as `included_<key>`. Agency alone has
  * `core.agency_features`: client workspaces, embeds, client access, white label and a custom domain.
  *
- * Observability is not marketed here any more: its allowance stays in the catalogue and in Billing,
- * but the cards and the table leave it out.
- *
- * Kept in sync by hand with observability/web/src/components/landing/pricing-spec.ts; the apps
- * share no code.
  */
 
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 import type { FoundingSpots } from './types';
 
 export type PricingTier = 'free' | 'starter' | 'pro' | 'agency';
@@ -57,12 +53,11 @@ export function yearlySavingLabel(plans: PricedPlan | PricedPlan[], copy: Pricin
 
 /**
  * Past the included amounts. Must match the gateway's billing (gateway/billing/metering.ts RATES):
- * $0.01 per 1,000 events, $2 per 1,000 recordings, $0.25 per GB.
+ * $0.01 per 1,000 events and $2 per 1,000 recordings.
  */
 export const OVERAGE_RATES = {
   events: { price: 0.01, per: 1_000, unit: 'events' },
   replays: { price: 2, per: 1_000, unit: 'recordings' },
-  observeGb: { price: 0.25, per: 1, unit: 'GB' },
 } as const;
 
 /**
@@ -334,9 +329,9 @@ export const isMetered = (plan: PricedPlan, product: string, key: string) =>
 export type Highlight = { value: string; label: string; href?: string; soon?: boolean };
 export type CardSection = { title: string; items: Highlight[] };
 
-/** "$0.01 / 1K events · $2 / 1K recordings · $0.25 / GB": the rates in one line, for the billing page. */
+/** "$0.01 / 1K events · $2 / 1K recordings": the rates in one line, for the billing page. */
 export const RATES_LINE = Object.values(OVERAGE_RATES)
-  .map((r) => `${formatMoney(r.price)} / ${r.per === 1 ? r.unit : `${formatCount(r.per)} ${r.unit}`}`)
+  .map((r) => `${formatMoney(r.price)} / ${formatCount(r.per)} ${r.unit}`)
   .join(' · ');
 
 /** Whether a plan has the agency features (client workspaces, embeds): Agency only. */
@@ -381,8 +376,9 @@ export function cardSectionsFor(plan: PricedPlan, copy: PricingCopy = PRICING_EN
             { n: automations, text: count(automations) },
           ),
         },
-    // Server-side conversions: only where the catalogue states the limit (gateway db/sql/042).
-    ...(core('conversion_destinations') !== undefined && core('conversion_destinations') !== 0
+    // Server-side conversions: only where the catalogue states the limit (gateway db/sql/042), and
+    // only while server-side tracking is shown (SHOW_SERVER_SIDE_TRACKING, lib/features.ts).
+    ...(SHOW_SERVER_SIDE_TRACKING && core('conversion_destinations') !== undefined && core('conversion_destinations') !== 0
       ? [{ value: count(core('conversion_destinations')), label: c.adPlatforms(core('conversion_destinations')!) }]
       : []),
     // Agency: one line for both retentions, as the card's copy reads.
@@ -489,7 +485,10 @@ export function compareGroups(copy: PricingCopy = PRICING_EN): CompareGroup[] {
         { label: t.automations, value: countCell('core', 'automations') },
         { label: t.contacts, value: (p) => { const v = limit(p, 'core', 'leads'); return v === 0 ? false : copy.card.upTo(count(v)); } },
         { label: t.aiPerMonth, value: countCell('core', 'ai_analyses') },
-        { label: t.conversions, value: (p) => { const v = limit(p, 'core', 'conversion_destinations'); return v === undefined || v === 0 ? false : t.adPlatforms(v, count(v)); } },
+        // Hidden while server-side tracking is (SHOW_SERVER_SIDE_TRACKING, lib/features.ts).
+        ...(SHOW_SERVER_SIDE_TRACKING
+          ? [{ label: t.conversions, value: (p: PricedPlan) => { const v = limit(p, 'core', 'conversion_destinations'); return v === undefined || v === 0 ? false : t.adPlatforms(v, count(v)); } }]
+          : []),
         { label: t.apiAccess, value: () => true },
         { label: t.spendCap, value: extraUsage },
         { label: t.underADollar, value: (p) => (extraUsage(p) ? t.notBilled : '—') },

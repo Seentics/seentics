@@ -3,27 +3,25 @@ import {
   COMPARE_GROUPS, FOUNDING_COUNT_SHOWN_FROM, FOUNDING_EMPHASIS_LEFT, FOUNDING_OFFER, OFFER_YEARLY, foundingNote, foundingPrice, TIER_PITCH, cardSectionsFor, freeMonths, maxYearlySaving, monthlyPrice,
   yearlySavingLabel, yearlySavingPercent, type PricedPlan,
 } from '@/features/plans/pricing-spec';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /** The plans as gateway/db/sql/040_starter_plan_and_pro_24.sql leaves them. Starter's id and tier are `starter`. */
 const FREE: PricedPlan = {
   tier: 'free', priceMonthly: 0, priceYearly: null,
   limits: {
     core: { monthly_events: 20_000, replays: 300, heatmaps: 3, funnels: 1, automations: 3, websites: -1, ai_analyses: 30, leads: 100, retention_days: 30, replay_retention_days: 30, conversion_destinations: 1 },
-    observe: { storage_gb: 3, retention_days: 3 },
   },
 };
 const STARTER: PricedPlan = {
   tier: 'starter', priceMonthly: 9, priceYearly: 90,
   limits: {
     core: { monthly_events: 200_000, replays: 1_500, heatmaps: -1, funnels: -1, automations: -1, websites: -1, ai_analyses: 100, leads: 5_000, retention_days: 365, replay_retention_days: 30, conversion_destinations: 3 },
-    observe: { storage_gb: 5, retention_days: 7 },
   },
 };
 const PRO: PricedPlan = {
   tier: 'pro', priceMonthly: 24, priceYearly: 240,
   limits: {
     core: { monthly_events: -1, included_monthly_events: 1_000_000, replays: -1, included_replays: 5_000, heatmaps: -1, funnels: -1, automations: -1, websites: -1, ai_analyses: 300, leads: 25_000, retention_days: 1095, replay_retention_days: 30, conversion_destinations: -1 },
-    observe: { storage_gb: -1, included_storage_gb: 30, retention_days: 7 },
   },
 };
 /** Agency (gateway agent's catalogue): the top tier, metered like Pro, with the agency entitlement. */
@@ -73,7 +71,7 @@ describe('yearly pricing, offered on every paid plan', () => {
 });
 
 describe('pricing cards', () => {
-  it('Free: 300 recordings, 100 contacts and form submissions, and no Observability line', () => {
+  it('Free: 300 recordings, 100 contacts and form submissions, and no telemetry line', () => {
     const lines = labels(FREE);
     expect(lines).toContain('Up to 20K events');
     expect(lines).toContain('Up to 300 session recordings');
@@ -119,7 +117,7 @@ describe('pricing cards', () => {
       '1K AI analyses',
       'Unlimited websites',
       'Unlimited heatmaps, funnels, automations',
-      'Unlimited ad platforms for server-side conversions',
+      ...(SHOW_SERVER_SIDE_TRACKING ? ['Unlimited ad platforms for server-side conversions'] : []),
       '3 years analytics retention, 90 days replay retention',
     ]);
     expect(features!.items.map(line)).toEqual([
@@ -199,8 +197,7 @@ describe('comparison table', () => {
     expect(cell('Contacts & form submissions / month', { ...STARTER, limits: { ...STARTER.limits, core: { ...STARTER.limits.core, leads: 0 } } })).toBe(false);
   });
 
-  it('has no Observability section (not marketed), and no uptime row', () => {
-    expect(COMPARE_GROUPS.map((g) => g.title)).not.toContain('Observability');
+  it('has no telemetry or uptime row', () => {
     const rows = COMPARE_GROUPS.flatMap((g) => g.rows).map((r) => r.label).join('\n');
     expect(rows).not.toMatch(/Uptime|Logs, traces|Telemetry/);
   });
@@ -240,18 +237,15 @@ describe('comparison table', () => {
   });
 });
 
-describe('a plan with no Observability allowance (an older catalogue)', () => {
-  const noObserve: PricedPlan = { ...STARTER, limits: { core: STARTER.limits.core } };
-  const cell = (label: string) => COMPARE_GROUPS.flatMap((g) => g.rows).find((r) => r.label === label)!.value(noObserve);
-
-  it('renders the same card and table, never "undefined"', () => {
-    expect(JSON.stringify(cardSectionsFor(noObserve))).not.toContain('undefined');
-    expect(labels(noObserve)).toEqual(labels(STARTER));
-    expect(cell('Events / month')).toBe('Up to 200K');
+// Server-side tracking is hidden (SHOW_SERVER_SIDE_TRACKING in lib/features.ts): no plan sells it.
+describe.skipIf(SHOW_SERVER_SIDE_TRACKING)('server-side conversions while hidden', () => {
+  it('leaves the ad platform line off every card and the row out of the comparison', () => {
+    for (const plan of [FREE, STARTER, PRO, AGENCY]) expect(labels(plan).join('\n')).not.toMatch(/ad platform|server-side/i);
+    expect(COMPARE_GROUPS.flatMap((g) => g.rows).map((r) => r.label)).not.toContain('Server-side conversions (Meta, GA4, TikTok, LinkedIn)');
   });
 });
 
-describe('server-side conversions on the plans', () => {
+describe.runIf(SHOW_SERVER_SIDE_TRACKING)('server-side conversions on the plans', () => {
   const cell = (plan: PricedPlan) => COMPARE_GROUPS.flatMap((g) => g.rows).find((r) => r.label === 'Server-side conversions (Meta, GA4, TikTok, LinkedIn)')!.value(plan);
   it('says how many ad platforms each plan sends to', () => {
     expect(labels(FREE)).toContain('1 ad platform for server-side conversions');

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { addMember, api, seedUser, seedWebsite, sql } from "./harness";
+import { api, seedUser, seedWebsite, sql } from "./harness";
 import { collect, drainAnalytics, pageview, sid } from "./helpers/ingest";
 
 const KEY = "internal-test-key-0123456789abcdef";
@@ -20,7 +20,7 @@ const internal = (method: string, path: string, opts: { body?: unknown; query?: 
 describe("the global API key", () => {
   it("is required on every internal route", async () => {
     const routes: [string, string][] = [
-      ["GET", "/system/stats"], ["GET", "/website-owner?website_id=x"], ["GET", "/website-access"],
+      ["GET", "/system/stats"], ["GET", "/website-owner?website_id=x"],
       ["POST", "/collect/analytics"], ["POST", "/collect/replay-events"], ["POST", "/collect/heatmap-events"],
       ["POST", "/retention-cleanup"], ["PUT", `/websites/${randomUUID()}/active`], ["GET", "/user-resource-counts"],
     ];
@@ -97,21 +97,6 @@ describe("website lookups for peer services", () => {
     }
     expect((await internal("GET", "/website-owner", { query: { website_id: "trk_nobody" } })).body).toEqual({ data: null });
     expect((await internal("GET", "/website-owner")).status).toBe(400);
-  });
-
-  it("answers a user's role on a site, null for an outsider, and null data for no site", async () => {
-    const owner = await seedUser();
-    const viewer = await seedUser();
-    const outsider = await seedUser();
-    const site = await seedWebsite(owner.id);
-    await addMember(site.id, viewer.id, "viewer");
-    const ask = (userId: string, websiteId = site.id) => internal("GET", "/website-access", { query: { website_id: websiteId, user_id: userId } });
-
-    expect((await ask(owner.id)).body.data).toMatchObject({ owner_id: owner.id, role: "owner" });
-    expect((await ask(viewer.id)).body.data).toMatchObject({ owner_id: owner.id, role: "viewer" });
-    expect((await ask(outsider.id)).body.data).toMatchObject({ owner_id: owner.id, role: null });
-    expect((await ask(owner.id, randomUUID())).body).toEqual({ data: null });
-    expect((await internal("GET", "/website-access", { query: { website_id: site.id } })).status).toBe(400);
   });
 });
 

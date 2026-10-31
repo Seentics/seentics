@@ -155,8 +155,8 @@ export const en = {
   },
 
   hero: {
-    title: 'Track ads. Understand visitors. Capture leads.',
-    body: 'Server-side tracking sends every sale to Facebook, Google and TikTok, while analytics, heatmaps, session replay and popups show you what’s working, all from one simple script.',
+    title: 'Understand visitors. Fix drop-offs. Capture leads.',
+    body: 'Analytics, heatmaps, session replay and funnels show you what’s working and where visitors get stuck, and popups and forms turn more of them into leads, all from one simple script.',
     caption: 'The real dashboard, with demo data. Use the sidebar to look around, or',
     captionLink: 'open the full demo',
   },
@@ -323,7 +323,7 @@ export const en = {
     aYear: (price: string) => `${price} a year`,
     aMonth: (price: string) => `${price} a month`,
     freeLimits: 'Monthly limits. Collection pauses at a limit until the month resets.',
-    starterUpsell: 'Pro has five times the events, more recordings and observability, and optional extra usage.',
+    starterUpsell: 'Pro has five times the events, more recordings, and optional extra usage.',
     proUpsell: 'Running client sites? Agency adds client workspaces and embeds, with 15M events a month.',
     upgradeToPro: 'Upgrade to Pro',
     switchYearly: 'Switch to yearly and save',
@@ -364,7 +364,6 @@ export const en = {
       capReached: (plan: string) => `Your spend cap is reached. Usage past ${plan}'s included amounts isn't being collected until the next period, or until you raise the cap.`,
       events: 'Events',
       recordings: 'Session recordings',
-      observe: 'Logs, traces & metrics',
       included: 'Included',
       ofIncluded: (used: string, included: string) => `${used} of ${included} included`,
       extra: (n: string) => ` · ${n} extra`,

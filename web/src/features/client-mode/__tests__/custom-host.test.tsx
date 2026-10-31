@@ -8,9 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
  * from the body, and signing out (or a session ending) comes back to `/signin` on the same host.
  */
 
-const redirect = vi.hoisted(() => ({ hardRedirect: vi.fn() }));
 const nav = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
-vi.mock('@/lib/hard-redirect', () => redirect);
 vi.mock('next/navigation', () => ({ useRouter: () => nav, usePathname: () => '/signin' }));
 vi.mock('@/features/client-mode/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/client-mode/api')>()),
@@ -45,7 +43,6 @@ beforeEach(() => {
   calls = [];
   brandStatus = 200;
   nav.replace.mockClear();
-  redirect.hardRedirect.mockClear();
   window.sessionStorage.clear();
   useAuth.getState().resetAuth();
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
@@ -88,7 +85,6 @@ describe('on an agency’s own domain', () => {
     const sent = calls.find(c => c.url.includes('/client-auth/magic-link'))!;
     expect(sent.url).toBe('/api/v1/client-auth/magic-link');
     expect(JSON.parse(sent.init!.body as string)).toEqual({ email: 'jess@acme.test' });
-    expect(redirect.hardRedirect).not.toHaveBeenCalled();
     expect(screen.queryByText(/Seentics/)).toBeNull();
   });
 
@@ -97,7 +93,6 @@ describe('on an agency’s own domain', () => {
     onHost('reports.meridian.test', '/signin');
     render(<SignInPage />);
     expect(await screen.findByRole('heading', { name: 'Sign in to your dashboard' })).toBeTruthy();
-    expect(redirect.hardRedirect).not.toHaveBeenCalled();
     // No Seentics mark on the agency's domain.
     expect(screen.queryByText('Seentics')).toBeNull();
   });

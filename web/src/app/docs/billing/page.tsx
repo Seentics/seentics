@@ -8,7 +8,6 @@ export const metadata = {
 
 /**
  * Deliberately carries no plan prices or limits (the extra usage rates are the exception).
- * Observability is not covered here while it isn't marketed; its docs stay at /docs/observability.
  *
  * They live in `components/subscription/PlanBuilder`, which renders on /pricing and
  * in billing settings. A third copy in prose would be a third thing to update, and

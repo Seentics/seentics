@@ -8,8 +8,7 @@ import { ClientAuthError, ClientAuthLoading, ClientAuthShell } from '@/component
 import { ClientAuthError as RequestError, getClientBrand, requestMagicLink } from '@/features/client-mode/api';
 import { rememberClientAgency } from '@/features/client-mode/session';
 import type { ClientBrand } from '@/features/client-mode/types';
-import { config } from '@/lib/config';
-import { hardRedirect } from '@/lib/hard-redirect';
+import { AccountSignIn } from '@/components/auth/AccountSignIn';
 import { onCustomHost } from '@/lib/seentics-host';
 import { useT } from '@/lib/i18n';
 
@@ -19,9 +18,8 @@ import { useT } from '@/lib/i18n';
  * - `/signin?agency=<slug>`: an agency's client users sign in here by email link, on a page
  *   wearing the agency's brand (`GET /client-auth/brand`). The answer never says whether the
  *   email belongs to a client user.
- * - Anything else (no `agency`, or no agency by that name): account sign-in, which lives in the
- *   auth app (auth.seentics.com) so every product in the suite shares one login UI. The query
- *   string goes along, so bookmarks and old links still land somewhere real.
+ * - Anything else (no `agency`, or no agency by that name): account sign-in, email and password
+ *   or Google (components/auth/AccountSignIn.tsx).
  *
  * On an agency's own domain (reports.agency.com) only the first exists, and needs no `agency`:
  * the brand is asked with no slug and the gateway answers for the agency owning the domain.
@@ -32,14 +30,7 @@ import { useT } from '@/lib/i18n';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function toAccountSignIn() {
-  const params = new URLSearchParams(window.location.search);
-  params.delete('agency');
-  const query = params.toString();
-  hardRedirect(`${config.authUrl}/signin${query ? `?${query}` : ''}`);
-}
-
-type Phase = 'resolving' | 'form' | 'sent';
+type Phase = 'resolving' | 'account' | 'form' | 'sent';
 
 export default function SignInPage() {
   const t = useT().auth.clientSignIn;
@@ -56,7 +47,7 @@ export default function SignInPage() {
     const custom = onCustomHost();
     const agency = custom ? '' : params.get('agency')?.trim().toLowerCase() ?? '';
     if (!agency && !custom) {
-      toAccountSignIn();
+      setPhase('account');
       return;
     }
     let cancelled = false;
@@ -68,7 +59,7 @@ export default function SignInPage() {
         if (!found) {
           // On the agency's own domain there is no account sign-in to fall back to.
           if (custom) setPhase('form');
-          else toAccountSignIn();
+          else setPhase('account');
           return;
         }
         setBrand(found);
@@ -105,6 +96,7 @@ export default function SignInPage() {
   };
 
   if (phase === 'resolving') return <ClientAuthLoading />;
+  if (phase === 'account') return <AccountSignIn />;
 
   const name = brand?.brand_name || t.yourAgency;
 

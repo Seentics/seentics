@@ -80,7 +80,7 @@ describe('Developers page', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('New API key assistant');
   });
 
-  it("setup: shows this site's snippet, copies it, and links the guides (no Observability SDKs)", async () => {
+  it("setup: shows this site's snippet, copies it, and links the guides", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<DevelopersPage />);

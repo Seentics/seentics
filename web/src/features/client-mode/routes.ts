@@ -1,5 +1,6 @@
 import type { NavId } from '@/features/sidebar/nav-prefs';
 import type { FeatureAccess, FeatureId, SiteFeatures } from './types';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /**
  * Which feature each dashboard page belongs to, for client mode. A client user may open a page
@@ -67,7 +68,8 @@ const LANDING: Array<[FeatureId, string]> = [
   ['automations', '/automations'],
   ['leads', '/leads'],
   ['revenue', '/revenue'],
-  ['conversions', '/conversions'],
+  // Not a landing page while server-side tracking is hidden (lib/features.ts): the route redirects.
+  ...(SHOW_SERVER_SIDE_TRACKING ? [['conversions', '/conversions'] as [FeatureId, string]] : []),
   ['ai', '/ai-reports'],
   ['errors', '/errors'],
   ['goals', '/settings/goals'],

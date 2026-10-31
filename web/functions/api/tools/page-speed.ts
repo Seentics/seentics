@@ -8,9 +8,8 @@
 // by Google's PageSpeed Insights API rather than running our own headless
 // Chrome — Google's servers do the actual fetch of the target page, so this
 // route never dials out to arbitrary user-supplied hosts itself (unlike a
-// self-hosted Lighthouse/Playwright run would, which is the SSRF shape
-// guarded against elsewhere in this suite — see uptime/server's
-// platform/ssrf-guard.ts). The only thing this route validates is that the
+// self-hosted Lighthouse/Playwright run would, which is an SSRF risk).
+// The only thing this route validates is that the
 // input is a well-formed http(s) URL, since a malformed one just wastes a
 // quota-limited API call.
 

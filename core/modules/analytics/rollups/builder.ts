@@ -17,7 +17,6 @@
  */
 import { sql } from "../../../db";
 import { log as baseLog } from "../../../platform/observability/logger";
-import { coreMetrics } from "../../../platform/observability/observe";
 import { pagePathSql, referrerDomainSql, withoutVersionSql } from "../lib/dimension-sql";
 import { arrivalPageviewSql, channelCaseSql } from "../lib/traffic-channel";
 import { rawEventsFrom } from "../lib/raw-window";
@@ -480,9 +479,7 @@ export async function buildStaleRollups(
       rebuilt++;
       const ms = performance.now() - started;
       recordRebuild(`${websiteId}|${day}`, ms);
-      coreMetrics.rollupRebuild.record(ms, { outcome: "ok" });
     } catch (e) {
-      coreMetrics.rollupRebuild.record(performance.now() - started, { outcome: "failed" });
       // Left stale and retried next run; one bad day must not block the others.
       failed.add(`${websiteId}|${day}`);
       log.error({ msg: "rollup_rebuild_failed", website_id: websiteId, day, err: String(e) });

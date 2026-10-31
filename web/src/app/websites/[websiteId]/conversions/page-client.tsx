@@ -2,7 +2,8 @@
 
 import { usePathSegment } from '@/lib/path-segment';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConnectDialog, type ConnectMode } from '@/components/conversions/ConnectDialog';
@@ -26,6 +27,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { isDemo } from '@/lib/demo';
 import { DEMO_REFERENCE_DATE } from '@/lib/demo/fixture-utils';
 import { useT } from '@/lib/i18n';
+import { SHOW_SERVER_SIDE_TRACKING } from '@/lib/features';
 
 /**
  * Route composition only: the connected platforms as cards, then every conversion sent, in a
@@ -35,6 +37,21 @@ import { useT } from '@/lib/i18n';
 
 /** The date range's presets: the events kept, in rolling windows. */
 const RANGES = [{ days: 7 }, { days: 30 }, { days: 90 }];
+
+/**
+ * The route itself: while server-side tracking is hidden (SHOW_SERVER_SIDE_TRACKING in
+ * lib/features.ts), a visit by URL goes to the website's overview instead. The landing page's
+ * previews render `ConversionsPage` directly.
+ */
+export function ConversionsRoute() {
+  const websiteId = usePathSegment(1);
+  const router = useRouter();
+  useEffect(() => {
+    if (!SHOW_SERVER_SIDE_TRACKING && websiteId) router.replace(`/websites/${websiteId}`);
+  }, [websiteId, router]);
+  if (!SHOW_SERVER_SIDE_TRACKING) return null;
+  return <ConversionsPage />;
+}
 
 export default function ConversionsPage() {
   const t = useT().conversions.page;
